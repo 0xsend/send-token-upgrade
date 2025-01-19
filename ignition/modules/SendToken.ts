@@ -7,18 +7,19 @@ const TOKEN_NAME = "Send";
 const TOKEN_SYMBOL = "SEND";
 
 /// @dev Lockbox address is pre-calculated
-const LOCKBOX_ADDRESS = "0x60E5445EDc1A469CFc0181861c88BD4B6895F615";
+export const SEND_LOCKBOX_ADDRESS =
+  "0xc476bB9142440FA46DB94aC3351a27F2F1036364";
 
 /// @dev SendV0 address on Base chain
-const SEND_V0 = "0x3f14920c99beb920afa163031c4e47a3e03b3e4a";
+export const SEND_V0 = "0x7cEfbe54c37a35dCdaD29b86373ca8353a2F4680";
 
 /// @dev Make sure we are using deployed that pre-calculated the lockbox address
-export const EOA_DEPLOYER = "0x7F314BffCB437b7046F469dE2457f9C4014931e1";
+export const EOA_DEPLOYER = "0x647eb43401e13e995D89Cf26cD87e68890EE3f89";
 
 const SendTokenModule = buildModule("SendTokenModule", (m) => {
   const sendToken = m.contract(
     "SendToken",
-    [TOKEN_NAME, TOKEN_SYMBOL, LOCKBOX_ADDRESS],
+    [TOKEN_NAME, TOKEN_SYMBOL, SEND_LOCKBOX_ADDRESS],
     {
       from: EOA_DEPLOYER,
     }

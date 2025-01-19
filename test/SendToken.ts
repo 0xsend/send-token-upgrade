@@ -7,10 +7,14 @@ import {
 import { expect } from "chai";
 import hre, { ignition } from "hardhat";
 import { parseEther } from "viem";
-import SendTokenModule, { EOA_DEPLOYER } from "../ignition/modules/SendToken";
+import SendTokenModule, {
+  EOA_DEPLOYER,
+  SEND_LOCKBOX_ADDRESS,
+  SEND_V0,
+} from "../ignition/modules/SendToken";
 
 /// @dev We use treasury to test the migration
-const TREASURY_ADDRESS = "0x05CEa6C36f3a44944A4F4bA39B1820677AcB97EE";
+const TREASURY_ADDRESS = "0xE6583039799C08e06Cb764B4AC659DaAba4F310a";
 
 describe("SendToken", function () {
   // We define a fixture to reuse the same setup in every test.
@@ -18,11 +22,16 @@ describe("SendToken", function () {
   // and reset Hardhat Network to that snapshot in every test.
   async function deployToken() {
     /// @dev we reset the network to make sure we are testing prior to mainnet deployment
-    await reset(hre.config.networks.hardhat.forking?.url, 24820325);
+    // await reset(hre.config.networks.hardhat.forking?.url, 24820325);
     await impersonateAccount(EOA_DEPLOYER);
     await setBalance(EOA_DEPLOYER, parseEther("1"));
 
     const { sendToken, sendLockbox } = await ignition.deploy(SendTokenModule);
+
+    console.log("EOA_DEPLOYER", EOA_DEPLOYER);
+    console.log("sendV0", SEND_V0);
+    console.log("sendLockbox", sendLockbox.address);
+    console.log("sendToken", sendToken.address);
 
     return {
       sendToken,
@@ -35,11 +44,9 @@ describe("SendToken", function () {
 
     /// @dev Make sure the addresses are correct
     expect(sendToken.address).to.equal(
-      "0xEab49138BA2Ea6dd776220fE26b7b8E446638956"
+      "0xBbB542c66a7DD7BA6893C9630B30358D610FF3ee"
     );
-    expect(sendLockbox.address).to.equal(
-      "0x60E5445EDc1A469CFc0181861c88BD4B6895F615"
-    );
+    expect(sendLockbox.address).to.equal(SEND_LOCKBOX_ADDRESS);
 
     expect(await sendToken.read.name()).to.equal("Send");
     expect(await sendToken.read.symbol()).to.equal("SEND");
@@ -55,7 +62,7 @@ describe("SendToken", function () {
 
     const oldToken = await hre.viem.getContractAt(
       "IERC20",
-      "0x3f14920c99beb920afa163031c4e47a3e03b3e4a"
+      "0x7cEfbe54c37a35dCdaD29b86373ca8353a2F4680"
     );
 
     // approve lockbox contract

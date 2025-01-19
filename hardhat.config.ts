@@ -9,9 +9,9 @@ const config: HardhatUserConfig = {
   networks: {
     // base mainnet network
     hardhat: {
-      chainId: 8453,
+      chainId: 84532,
       forking: {
-        url: "https://mainnet.base.org",
+        url: "https://sepolia.base.org",
       },
     },
     anvil: {
