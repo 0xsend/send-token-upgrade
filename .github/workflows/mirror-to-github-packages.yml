@@ -1,0 +1,35 @@
+name: Mirror to GitHub Packages
+
+# npmjs publishing for this package is MANUAL (`npm publish` from a maintainer's
+# machine). This workflow keeps GitHub Packages in sync: a maintainer dispatches
+# it after each manual npmjs publish. It copies the exact published npmjs tarball
+# to npm.pkg.github.com (it never rebuilds), so the registries cannot diverge.
+# See 0xsend/send-token-upgrade#1.
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # GitHub Packages read+write auth for npm. The org-owned @0xsend scope
+      # works with the repo-scoped GITHUB_TOKEN (no PAT needed).
+      - name: Configure GitHub Packages auth
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> .npmrc
+
+      - name: Mirror published npmjs tarball to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/mirror-to-github-packages.mjs
